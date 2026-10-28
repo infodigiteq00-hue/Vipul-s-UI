@@ -1,0 +1,2 @@
+/* module: margins — styles only this module needs. Prefer classes in app.css. */
+.margins .progress { min-width: 96px; }

@@ -1,0 +1,6 @@
+/* module: purchase — styles only this module needs. Prefer classes in app.css. */
+.card-head .progress { width: 120px; }
+.card-head h2 .p-desc { font-weight: 400; font-size: .875rem; }
+.p-meta { margin: -6px 0 12px; font-size: .8125rem; }
+.p-pending { color: var(--orange); font-weight: 600; }
+.p-line .bar-row { max-width: 520px; margin-bottom: 12px; }

@@ -1,0 +1,6 @@
+/* module: renewals — styles only this module needs. Prefer classes in app.css. */
+.renewal-bar .segmented { margin-bottom: 0; }
+.renewal-bar select { width: auto; min-width: 200px; }
+.renewal-contact { margin-top: 14px; }
+.renewal-log p { margin: 4px 0 0; }
+.renewal-log li[data-activity] { cursor: pointer; }

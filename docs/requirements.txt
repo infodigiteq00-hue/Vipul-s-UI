@@ -1,0 +1,844 @@
+Customized Business Management Software — Requirement Document
+1. Overall Business Workflow
+The software should track an order from the moment the Customer PO is received until payment is collected, and then continue tracking the warranty / AMC / service lifecycle.
+Main workflow
+Customer PO Received↓PO & Order Entry↓Purchase Planning↓Vendor Comparison & Finalization↓Material Purchased↓Purchase Invoice Entry↓Material Received / Stock↓Customer Billing↓Dispatch↓Delivery / POD↓Customer GRN – Optional↓Installation / Implementation – If Applicable↓Project Completion↓Installation Report Signed↓Handover Documents↓Installation Invoice / Final Invoice↓Payment Follow-up↓Warranty / AMC / Service Tracking↓Renewal Alerts / Recurring Business
+MODULE 1 — CUSTOMER PO / ORDER MANAGEMENT
+Whenever a customer sends an order or PO, the complete PO should be entered into the software.
+PO Master
+Field
+Description
+Sr. No.
+Auto-generated
+Customer Name
+Customer master
+PO Date
+Date on customer PO
+PO Received Date
+Actual date PO was received
+PO Number
+Customer PO number
+Project Name
+Project/order name
+Project Location
+Customer site
+Salesperson
+Responsible salesperson
+Project Manager
+If applicable
+Description
+Product/service details
+PO Value Without GST
+Tax-exclusive value
+GST
+GST amount
+PO Value With GST
+Total PO value
+Payment Terms
+Customer payment terms
+Delivery Timeline
+Expected delivery
+Installation Required
+Yes / No
+Warranty
+Warranty period
+AMC/Support
+If applicable
+PO Attachment
+Upload original PO
+Remarks
+Additional information
+PO Status
+The system should automatically track:
+PO Received 
+Purchase Planning 
+Purchase Partially Completed 
+Purchase Completed 
+Billing Partially Completed 
+Billing Completed 
+Dispatch Partially Completed 
+Dispatch Completed 
+Delivery Completed 
+Installation Pending 
+Installation In Progress 
+Installation Completed 
+Handover Pending 
+Handover Completed 
+Payment Pending 
+Order Completed 
+Cancelled 
+MODULE 2 — MULTIPLE CUSTOMER INVOICES AGAINST ONE PO
+This is important because one customer PO may require multiple invoices depending on material availability.
+The system should therefore have:
+One PO → Multiple Customer Invoices
+Example:
+PO Value: ₹10,00,000
+Invoice
+Billing Without GST
+Status
+INV-001
+₹3,00,000
+Paid
+INV-002
+₹4,00,000
+Pending Payment
+INV-003
+₹2,00,000
+Pending
+Pending Billing
+₹1,00,000
+The software should automatically calculate:
+PO Value – Total Customer Billing = Pending Billing
+Invoice Entry
+Each invoice should contain:
+Invoice Number 
+Invoice Date 
+Billing Amount Without GST 
+GST 
+Billing Amount With GST 
+Material covered in invoice 
+Dispatch status 
+Payment status 
+Tally invoice reference, if applicable 
+Invoice PDF upload 
+There should be no fixed limit of 3 invoices.
+MODULE 3 — PURCHASE MANAGEMENT
+After the PO is entered, the software should show:
+What needs to be purchased?
+The system should compare:
+Customer PO → Required Material → Purchased Material → Pending Material
+Example:
+Material
+Required Qty
+Purchased Qty
+Pending Qty
+Vendor
+HP Laptop
+20
+15
+5
+ABC Distributors
+Switch
+5
+5
+0
+XYZ Networks
+Firewall
+2
+1
+1
+PQR Technologies
+This should provide a live purchase pending report against every customer PO.
+MODULE 4 — VENDOR QUOTATION & PRICE COMPARISON
+For every material requirement, the purchase team should be able to enter quotations received from multiple vendors.
+Example:
+Product
+Vendor
+Qty
+Vendor Price
+GST
+Final Price
+Status
+Firewall
+Vendor A
+2
+₹4,00,000
+18%
+₹4,72,000
+Firewall
+Vendor B
+2
+₹3,85,000
+18%
+₹4,54,300
+Finalized
+Firewall
+Vendor C
+2
+₹3,95,000
+18%
+₹4,66,100
+The system should record:
+Vendor 
+Quotation number 
+Quotation date 
+Product 
+Quantity 
+Price 
+Discount 
+GST 
+Freight 
+Other charges 
+Final purchase cost 
+Payment terms 
+Delivery timeline 
+Quotation attachment 
+Selected / Not Selected 
+Vendor Finalization
+The user should select:
+Finalized Vendor
+The system should retain all competing vendor prices for future reference.
+MODULE 5 — MARGIN CALCULATION
+This is an important management feature.
+The software should automatically calculate the expected margin.
+Example
+Customer selling price:
+₹5,00,000
+Final purchase cost:
+₹4,25,000
+Gross Margin:
+₹75,000
+Gross Margin %:
+15%
+The system should show:
+Customer PO value 
+Purchase value 
+Gross profit 
+Gross margin % 
+Other project costs, if applicable 
+Final estimated margin 
+Final actual margin 
+Margin should be available at:
+Product level 
+PO level 
+Project level 
+Customer level 
+Salesperson level 
+Vendor level 
+MODULE 6 — PURCHASE ORDER & PURCHASE INVOICE
+Once the vendor is finalized:
+Customer PO → Purchase Requirement → Vendor Selection → Purchase Order
+Purchase order should contain:
+Vendor 
+PO number 
+Product 
+Quantity 
+Purchase price 
+GST 
+Delivery date 
+Payment terms 
+Purchase order attachment 
+Purchase Invoice
+When material is purchased, the purchase invoice must be entered.
+Fields:
+Vendor 
+Purchase Invoice Number 
+Invoice Date 
+Purchase Order 
+Product 
+Quantity 
+Purchase value 
+GST 
+Total value 
+Serial numbers, wherever applicable 
+Invoice upload 
+Material received status 
+MODULE 7 — MATERIAL RECEIVING / STOCK
+Once material is received:
+Purchased → Received → Stock
+The software should track:
+Material received 
+Quantity received 
+Pending quantity 
+Serial number 
+Batch number, where applicable 
+Warehouse/location 
+Customer/project allocated 
+Warranty start date 
+Warranty end date 
+This is particularly important for laptops, servers, firewalls, networking equipment, etc.
+MODULE 8 — CUSTOMER BILLING & DISPATCH
+Once material is available and customer billing is done:
+Material Ready → Customer Invoice → Ready for Dispatch
+The system should track:
+Billing Status
+Billing Pending 
+Partially Billed 
+Fully Billed 
+Dispatch Status
+Dispatch Pending 
+Ready for Dispatch 
+Dispatched 
+In Transit 
+Delivered 
+Dispatch details
+Invoice number 
+Dispatch date 
+Courier/transporter 
+LR/AWB number 
+Transporter details 
+Tracking number 
+Delivery expected date 
+Delivery status 
+POD upload 
+MODULE 9 — PROOF OF DELIVERY
+Once material is delivered, the user should upload:
+POD — Proof of Delivery
+Fields:
+Delivery date 
+Delivered by 
+Received by 
+Customer representative 
+POD document 
+Photo, if required 
+Remarks 
+Status:
+Delivered → POD Uploaded → Delivery Completed
+MODULE 10 — CUSTOMER GRN
+GRN should be optional because not every customer follows the GRN process.
+The PO/project should have:
+GRN Required: Yes / No
+If No:
+Skip GRN and move to next process.
+If Yes:
+Delivery Completed → GRN Pending → GRN Received → GRN Completed
+GRN document should be uploaded and linked to the PO/project.
+MODULE 11 — PROJECT / IMPLEMENTATION MANAGEMENT
+After GRN, where installation is required:
+GRN Completed → Implementation Team Deployment
+However, for Supply Only projects:
+GRN/Delivery → Skip Implementation → Order Completion
+The system should ask at project creation:
+Project Type
+Supply Only 
+Supply + Installation 
+Installation Only 
+AMC / Service 
+Other 
+This determines which workflow is applicable.
+MODULE 12 — PROJECT PLANNING
+When installation is required, the Project Manager should create a project plan.
+Example:
+Project ABC
+Planned completion:
+10 Days
+The system should create:
+Day 1 → Day 2 → Day 3 → ... → Day 10
+For every day, the Project Manager should assign engineers.
+Daily Project Activity
+Date
+Day
+Engineer
+Planned Work
+Actual Work
+Status
+Remarks
+Photos
+1 Sept
+Day 1
+Pratik
+Rack installation
+Completed
+Done
+—
+Upload
+2 Sept
+Day 2
+Nandan
+CCTV cabling
+80%
+In Progress
+Cable pending
+Upload
+3 Sept
+Day 3
+Karan
+Camera installation
+Completed
+Done
+—
+Upload
+MODULE 13 — ENGINEER DAILY REPORT
+Every engineer should have a daily activity report.
+Engineer
+Name 
+Date 
+Project 
+Location 
+Work assigned 
+Work completed 
+Pending work 
+Issues faced 
+Material required 
+Customer remarks 
+Photos 
+Documents 
+Time in/out, if required 
+Status
+Not Started 
+In Progress 
+Completed 
+Blocked 
+Pending Material 
+Pending Customer 
+Delayed 
+MODULE 14 — PROJECT DELAY / EARLY COMPLETION
+The software should compare:
+Planned Completion Date vs Actual Completion Date
+Example:
+Planned:
+10 September
+Actual:
+8 September
+Status:
+Completed 2 days early
+OR
+Planned:
+10 September
+Actual:
+14 September
+Status:
+Delayed by 4 days
+The Project Manager must enter a remark explaining the variance.
+Delay reasons
+Can have selectable reasons:
+Material Delay 
+Customer Delay 
+Site Not Ready 
+Manpower Issue 
+Technical Issue 
+Vendor Delay 
+Scope Change 
+Approval Pending 
+Other 
+And a detailed remark field.
+MODULE 15 — INSTALLATION COMPLETION & CUSTOMER SIGN-OFF
+When installation is completed:
+Project Completed → Installation Report
+Installation report should be generated from the software.
+It should contain:
+Customer 
+Project 
+Site 
+PO number 
+Scope 
+Work completed 
+Material installed 
+Engineer details 
+Completion date 
+Customer representative 
+Customer remarks 
+Photos 
+Signature 
+Mandatory Customer Sign-off
+Project should not be marked fully completed until the installation report is signed/approved by the customer, unless management overrides it.
+MODULE 16 — HANDOVER DOCUMENTATION
+After customer sign-off:
+Installation Report Signed → Handover Documents
+Project Manager should upload/submit:
+Installation report 
+As-built documents 
+Configuration documents 
+Warranty documents 
+Manuals 
+Test reports 
+Training confirmation 
+Other project documents 
+Status:
+Handover Pending → Handover Submitted → Handover Completed
+MODULE 17 — INSTALLATION INVOICE CONFIRMATION
+Once the installation is completed and the installation report is signed:
+The Project Manager should send confirmation to Accounts.
+Example:
+Project ABC installation completed. Customer sign-off received. Please raise installation invoice.
+The software should generate a task/notification to Accounts.
+Accounts status
+Invoice Request Pending 
+Invoice to be Raised 
+Invoice Raised 
+Invoice Number Entered 
+Invoice Submitted to Customer 
+The Project Manager's confirmation should be recorded for audit purposes.
+MODULE 18 — PAYMENT FOLLOW-UP
+Once invoices are raised, the system should automatically move the invoice into the Accounts team's payment follow-up list.
+Payment tracking
+Invoice
+Invoice Date
+Amount
+Due Date
+Days Pending
+Status
+INV-001
+01 Sept
+₹5L
+30 Sept
+—
+Not Due
+INV-002
+15 Aug
+₹3L
+15 Sept
+2
+Overdue
+Payment Status
+Not Due 
+Due Soon 
+Payment Follow-up 
+Overdue 
+Partially Paid 
+Fully Paid 
+Accounts team should enter:
+Follow-up date 
+Person contacted 
+Customer response 
+Expected payment date 
+Next follow-up date 
+Remarks 
+MODULE 19 — SERVICE & WARRANTY MANAGEMENT
+This should continue after the project is completed.
+Example:
+Project ABC
+Customer receives:
+3 Years Support
+The system should create a service record linked to Project ABC.
+It should contain:
+Customer 
+Project 
+Site 
+Installation date 
+Warranty period 
+Warranty start date 
+Warranty end date 
+AMC period 
+Service entitlement 
+Preventive maintenance frequency 
+Assigned service team 
+MODULE 20 — PREVENTIVE MAINTENANCE
+For example:
+3-year support
+Preventive maintenance:
+3–4 visits per year
+The system should automatically create a preventive maintenance schedule.
+Example:
+Year 1
+PM Visit 1 
+PM Visit 2 
+PM Visit 3 
+PM Visit 4 
+Year 2
+PM Visit 1 
+PM Visit 2 
+PM Visit 3 
+PM Visit 4 
+Year 3
+PM Visit 1 
+PM Visit 2 
+PM Visit 3 
+PM Visit 4 
+The actual number should be configurable by contract.
+MODULE 21 — SERVICE / TROUBLESHOOTING VISITS
+Apart from preventive maintenance, customers may raise unlimited troubleshooting/service requests.
+Each service visit should be recorded.
+Service Ticket
+Ticket Number 
+Customer 
+Project 
+Site 
+Equipment 
+Serial Number 
+Issue 
+Complaint Date 
+Priority 
+Engineer Assigned 
+Visit Date 
+Action Taken 
+Spare Used 
+Issue Resolved 
+Customer Remarks 
+Engineer Remarks 
+Photos 
+Service Report 
+Customer Signature 
+Closure Date 
+MODULE 22 — COMPLETE CUSTOMER SERVICE HISTORY
+This is one of the most important requirements.
+For every project/customer, management should be able to see the complete history of engineers deployed.
+Example:
+Project ABC — Service History
+Date
+Type
+Engineer
+Issue / Activity
+Status
+10 Jan
+Preventive Maintenance
+Pratik
+Quarterly PM
+Completed
+22 Feb
+Troubleshooting
+Nandan
+CCTV camera issue
+Completed
+15 Apr
+Troubleshooting
+Karan
+Network issue
+Completed
+10 Jun
+Preventive Maintenance
+Pratik
+Quarterly PM
+Completed
+Then the system should show:
+Total Visits: 4
+Preventive Maintenance: 2 
+Troubleshooting: 2 
+Engineers deployed: Pratik, Nandan, Karan 
+This allows you to answer a customer immediately if they ask:
+"How many times has your engineer visited our site?"
+The system should produce the answer from historical data.
+MODULE 23 — WARRANTY MANAGEMENT
+Every applicable product/project should have warranty information.
+Example:
+Product: FirewallWarranty: 3 YearsInstallation Date: 10 Oct 2026Warranty Start: 10 Oct 2026Warranty End: 9 Oct 2029
+The system should automatically calculate remaining warranty.
+Warranty alerts
+Example:
+180 Days Before Expiry→ Internal Alert
+90 Days Before Expiry→ Sales/Accounts Alert
+60 Days Before Expiry→ Renewal Follow-up
+30 Days Before Expiry→ High Priority Renewal Follow-up
+Alert timing should be configurable.
+MODULE 24 — RECURRING BUSINESS / RENEWAL MANAGEMENT
+The system should not only track warranty.
+It should also track recurring opportunities such as:
+AMC 
+Service contracts 
+Firewall subscription 
+Antivirus 
+Backup 
+Cloud services 
+Software licenses 
+Support contracts 
+Warranty extensions 
+Other recurring products/services 
+Renewal Record
+Customer
+Product/Service
+Start
+Expiry
+Days Remaining
+Renewal Status
+Customer A
+AMC
+01 Jan
+31 Dec
+105
+Pending
+Customer B
+Firewall Support
+01 Apr
+31 Mar
+195
+Follow-up
+Customer C
+Backup
+01 Jul
+30 Jun
+286
+Not Started
+MODULE 25 — RENEWAL ALERT & SALES FOLLOW-UP
+When expiry is approaching:
+System Alert → Sales/Accounts
+Example:
+Customer ABC's Firewall Support expires in 60 days.
+The salesperson should be able to:
+Contact customer 
+Create renewal quotation 
+Record discussion 
+Enter expected renewal date 
+Mark renewal won/lost 
+Enter new PO 
+Create new renewal contract 
+This should create a new business opportunity while maintaining the old history.
+MODULE 26 — MANAGEMENT DASHBOARD
+As the owner/management, you should have a complete dashboard.
+Order Dashboard
+Total PO value 
+New POs 
+Pending billing 
+Billed amount 
+Pending dispatch 
+Delivered 
+GRN pending 
+Installation pending 
+Installation in progress 
+Projects delayed 
+Projects completed 
+Purchase Dashboard
+Purchase pending 
+Material received 
+Material pending 
+Vendor-wise purchases 
+Purchase value 
+Vendor comparison 
+Expected margin 
+Project Dashboard
+Active projects 
+Projects due this week 
+Projects delayed 
+Projects completed 
+Engineer deployment 
+Daily project progress 
+Service Dashboard
+Open tickets 
+Closed tickets 
+Preventive maintenance due 
+Preventive maintenance completed 
+Engineer visits 
+Customer-wise service history 
+Accounts Dashboard
+Total billing 
+Pending billing 
+Outstanding 
+Overdue invoices 
+Payment follow-ups 
+Expected collections 
+Renewal Dashboard
+Warranty expiring 
+AMC expiring 
+Subscription expiring 
+Renewal opportunities 
+Renewal value 
+Renewed 
+Lost 
+MODULE 27 — ONE PROJECT SHOULD HAVE ONE COMPLETE HISTORY
+This is a critical design requirement for the developer.
+If we search:
+Project ABC
+The software should show the complete lifecycle in one place:
+Customer
+↓
+PO
+↓
+PO Value
+↓
+Material Required
+↓
+Vendor Quotations
+↓
+Finalized Vendor
+↓
+Purchase Order
+↓
+Purchase Invoice
+↓
+Material Received
+↓
+Customer Invoice 1 / 2 / 3 / etc.
+↓
+Dispatch
+↓
+POD
+↓
+GRN
+↓
+Engineers Deployed
+↓
+Daily Project Reports
+↓
+Installation Photos
+↓
+Installation Report
+↓
+Customer Sign-off
+↓
+Handover Documents
+↓
+Final Invoice
+↓
+Payment
+↓
+Warranty
+↓
+Preventive Maintenance
+↓
+Troubleshooting Visits
+↓
+Service History
+↓
+Renewal
+This will give you a 360° view of every customer project.
+MODULE 28 — IMPORTANT DESIGN PRINCIPLE
+The developer should not create separate disconnected Excel-style modules.
+Everything should be connected through unique IDs.
+For example:
+Customer ID→ PO ID→ Project ID→ Purchase ID→ Invoice ID→ Dispatch ID→ Service Contract ID→ Service Ticket ID→ Renewal ID
+Therefore, if you open one project, you can see everything related to it.
+MODULE 29 — DOCUMENT UPLOAD
+The system should support document uploads at different stages.
+Customer/PO
+PO 
+Quotation 
+Customer correspondence 
+Purchase
+Vendor quotation 
+Purchase order 
+Purchase invoice 
+Logistics
+Delivery challan 
+LR 
+AWB 
+POD 
+Project
+Project plan 
+Daily reports 
+Photos 
+Installation report 
+Customer sign-off 
+Handover documents 
+Service
+Service report 
+Photos 
+Customer signature 
+Accounts
+Customer invoice 
+Payment proof 
+Other documents 
+MODULE 30 — ROLE-BASED ACCESS
+The software should have different access levels.
+Management / Admin
+Full access.
+Sales
+Customers 
+Leads/orders 
+PO 
+Billing status 
+Sales pipeline 
+Renewals 
+Customer history 
+Purchase
+Purchase requirements 
+Vendor quotations 
+Vendor comparison 
+Purchase orders 
+Purchase invoices 
+Material status 
+Project Manager
+Projects 
+Engineers 
+Daily planning 
+Project status 
+Installation report 
+Handover 
+Completion confirmation 
+Engineers
+Assigned tasks 
+Daily work report 
+Photos 
+Service tickets 
+Service reports 
+Accounts
+Customer invoices 
+Purchase invoices 
+Outstanding 
+Payment follow-up 
+Collections 
+Billing status 
+Service Team
+Service tickets 
+PM schedule 
+Customer service history 
+Engineer deployment 
+Service reports 

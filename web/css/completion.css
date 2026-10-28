@@ -1,0 +1,40 @@
+/* module: completion — sign-off & handover workspace, printable installation report. */
+.cmp-note { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; }
+.cmp-note .i { color: var(--orange); }
+.cmp-docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.cmp-foot { margin-top: 16px; justify-content: flex-end; }
+.cmp-trail { margin-top: 16px; }
+.cmp-msg { margin: 4px 0; font-style: italic; }
+
+/* printable report: a plain document, not a dashboard */
+.cmp-doc { max-width: 860px; margin: 0 auto; padding: 40px 44px; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); }
+.cmp-doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 2px solid var(--text); }
+.cmp-doc-head b { font-size: .9375rem; color: var(--text-2); }
+.cmp-doc-head h1 { font-size: 1.75rem; letter-spacing: -0.025em; margin-top: 4px; }
+.cmp-doc-ref { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.cmp-doc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 22px; margin: 0 0 22px; }
+.cmp-doc dt { font-size: .75rem; color: var(--text-2); margin-bottom: 2px; }
+.cmp-doc dd { margin: 0; font-weight: 500; }
+.cmp-doc dd ul { margin: 0; padding-left: 18px; }
+.cmp-doc section { margin-bottom: 20px; break-inside: avoid; }
+.cmp-doc h3 { font-size: .8125rem; font-weight: 600; color: var(--text-2); letter-spacing: .02em; text-transform: uppercase; margin-bottom: 6px; }
+.cmp-doc section > p { margin: 0; white-space: pre-wrap; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.cmp-table th, .cmp-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--sep); vertical-align: top; }
+.cmp-table th { font-weight: 600; color: var(--text-2); font-size: .75rem; }
+.cmp-table .right { text-align: right; white-space: nowrap; }
+.cmp-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.cmp-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.cmp-sign { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 22px; align-items: end; padding-top: 18px; border-top: 1px solid var(--sep); }
+.cmp-sign img { max-width: 100%; max-height: 90px; background: #fff; }
+.cmp-line { display: block; height: 60px; border-bottom: 1px solid var(--text-3); }
+.cmp-override { padding: 10px 12px; border-radius: var(--r-sm); background: var(--orange-soft); }
+
+@media (max-width: 900px) {
+  .cmp-docs, .cmp-doc-grid, .cmp-sign { grid-template-columns: 1fr; }
+  .cmp-doc { padding: 24px 18px; }
+}
+@media print {
+  .cmp-doc { max-width: none; padding: 0; box-shadow: none; border-radius: 0; background: #fff; color: #000; }
+  .cmp-doc .badge { border: 1px solid #999; }
+}

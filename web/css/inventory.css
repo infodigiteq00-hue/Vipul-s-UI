@@ -1,0 +1,5 @@
+/* module: inventory — styles only this module needs. Prefer classes in app.css. */
+.inv-select { width: auto; }
+.inv-order { width: min(560px, 100%); }
+.inv-serials { margin-bottom: 14px; }
+.inv-serials textarea { font-family: ui-monospace, "SF Mono", Menlo, monospace; }

@@ -1,0 +1,6 @@
+/* module: sales — styles only this module needs. Prefer classes in app.css. */
+.sales-filter { width: auto; }
+.sales-top { align-items: start; margin-bottom: 18px; }
+.sales-steps li { padding-bottom: 12px; color: var(--text-2); }
+.sales-steps li.done, .sales-steps li.active { color: var(--text); }
+.sales-attach { margin-top: 16px; }

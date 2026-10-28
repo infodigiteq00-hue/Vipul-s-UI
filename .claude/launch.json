@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bms",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/index.js"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "bms-check",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=3010",
+        "node",
+        "server/index.js"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "demo-static",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3020",
+        "-d",
+        "dist-demo"
+      ],
+      "port": 3020
+    }
+  ]
+}

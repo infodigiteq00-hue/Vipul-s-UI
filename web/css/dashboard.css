@@ -1,0 +1,75 @@
+/* module: dashboard — bar rows as links, paired month columns, period inputs. */
+.dash-period { display: flex; align-items: center; gap: 6px; font-size: .8125rem; }
+.dash-period input { width: auto; min-height: 32px; padding: 4px 8px; font-size: .8125rem; }
+.dash-note { margin: -6px 0 8px; font-size: .8125rem; }
+.dash-bars a.bar-row { color: var(--text); border-radius: 6px; }
+.dash-bars a.bar-row:hover { text-decoration: none; background: var(--fill); }
+.dash-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.dash-num { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; min-width: 3.5em; }
+.dash-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .8125rem; color: var(--text-2); margin-bottom: 10px; }
+.dash-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.dash-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; height: 190px; }
+.dash-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; }
+.dash-col small { font-size: .75rem; color: var(--text-3); }
+.dash-pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; border-bottom: 1px solid var(--sep); }
+.dash-pair span { width: min(18px, 40%); border-radius: 4px 4px 0 0; transition: height .4s; }
+.dash .billed { background: var(--fill-2); }
+.dash .collected { background: var(--accent); }
+
+/* ---------- interactive charts: hover + click-to-summarise */
+button.bar-row { width: 100%; border: 0; background: transparent; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.dash-bars .bar-row { padding: 5px 8px; margin: 0 -8px; border-radius: 8px; transition: background .15s, transform .1s ease-out; }
+.dash-bars .bar-row:hover { background: var(--fill); }
+.dash-bars .bar-row:hover .dash-label { color: var(--text); }
+.dash-bars .bar-row:hover .progress span { filter: brightness(1.15); }
+.dash-bars button.bar-row:active { transform: scale(.99); }
+.dash-bars .bar-row.on { background: var(--accent-soft); }
+.dash-bars .bar-row.on .dash-label { color: var(--accent); font-weight: 600; }
+.dash-bars:has(.on) .bar-row:not(.on):not(:hover) { opacity: .55; }
+[data-drill="customer"] tr.on td { background: var(--accent-soft); }
+
+/* month columns */
+.dash-col { position: relative; border: 0; background: transparent; font: inherit; color: inherit; padding: 0; cursor: pointer; border-radius: 8px; transition: opacity .2s, background .15s; }
+.dash-col:hover, .dash-col:focus-visible { background: var(--fill); }
+.dash-cols:hover .dash-col:not(:hover):not(.on) { opacity: .45; }
+.dash-cols:has(.on) .dash-col:not(.on):not(:hover) { opacity: .45; }
+.dash-col.on { background: var(--accent-soft); }
+.dash-col.on small { color: var(--accent); font-weight: 600; }
+.dash-col:hover .dash-pair span { filter: brightness(1.15); }
+
+/* hover tooltip with the month's invoices + payments */
+.dash-tip { position: absolute; z-index: 15; bottom: calc(100% - 24px); left: 50%; width: 270px; padding: 12px 14px; text-align: left; border-radius: 14px;
+  background: var(--material-heavy); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--shadow-lg);
+  font-size: .75rem; color: var(--text); pointer-events: none; opacity: 0; transform: translate(-50%, 6px) scale(.97); transform-origin: bottom center;
+  transition: opacity .15s, transform .2s cubic-bezier(.2, .9, .25, 1); }
+.dash-col:nth-child(-n+2) .dash-tip { left: 0; transform: translate(0, 6px) scale(.97); transform-origin: bottom left; }
+.dash-col:nth-last-child(-n+2) .dash-tip { left: auto; right: 0; transform: translate(0, 6px) scale(.97); transform-origin: bottom right; }
+.dash-col:hover .dash-tip, .dash-col:focus-visible .dash-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.dash-col:nth-child(-n+2):hover .dash-tip, .dash-col:nth-child(-n+2):focus-visible .dash-tip,
+.dash-col:nth-last-child(-n+2):hover .dash-tip, .dash-col:nth-last-child(-n+2):focus-visible .dash-tip { transform: none; }
+.dash-col.on .dash-tip { display: none; }
+.tip-title { display: block; font-size: .8125rem; margin-bottom: 8px; }
+.tip-sec { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; margin-top: 6px; border-top: 1px solid var(--sep); font-weight: 600; }
+.tip-sec span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+.dash-tip ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.dash-tip li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.dash-tip li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.dash-tip li b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.dash-tip > small { display: block; margin-top: 8px; }
+
+/* summary panel below a chart */
+.dash-detail { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
+.dash-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.dash-detail-head b { display: block; font-size: 1rem; letter-spacing: -0.015em; }
+.dash-detail-head small { display: block; margin-top: 2px; }
+.dash-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.dash-mini div { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--surface); }
+.dash-mini small { font-size: .6875rem; color: var(--text-2); }
+.dash-mini b { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dash-mini b.green { color: var(--green); } .dash-mini b.red { color: var(--red); } .dash-mini b.orange { color: var(--orange); }
+.dash-detail .table-wrap { box-shadow: none; }
+.dash-detail .table { font-size: .8125rem; }
+.dash-split { gap: 12px; }
+.dash-split h3 { font-size: .8125rem; font-weight: 600; margin: 0 0 6px; color: var(--text-2); }
+@media (hover: none) { .dash-tip { display: none; } }

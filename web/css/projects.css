@@ -1,0 +1,6 @@
+/* module: projects — styles only this module needs. Prefer classes in app.css. */
+.pj-progress { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.pj-progress .progress { flex: 1; }
+.pj-progress span { font-size: .75rem; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+.pj-complete { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--sep); }
+.pj-complete .actions { margin-top: 14px; justify-content: flex-end; }

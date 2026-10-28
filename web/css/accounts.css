@@ -1,0 +1,7 @@
+/* module: accounts — styles only this module needs. Prefer classes in app.css. */
+.acc-late { color: var(--red); font-weight: 600; font-variant-numeric: tabular-nums; }
+.acc-today { color: var(--orange); font-weight: 600; }
+.acc-sub { font-size: .75rem; }
+.acc-clip { display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.acc-fu { cursor: pointer; }
+.acc-fu p { margin: 4px 0; }
