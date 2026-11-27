@@ -6,7 +6,7 @@ import { ROLES, ACCESS } from '/shared/roles.js';
 import { SETTINGS } from '/shared/settings.js';
 
 function users(el) {
-  const page = crudPage(el, 'users', {
+  const page = crudPage(el, 'users', { rowButtons: true,
     title: 'Users & Roles',
     subtitle: 'Each user signs in with a role; the role decides which modules they can open and change.',
     actions: btn('Set password', { act: 'pw', icon: 'shield' }),

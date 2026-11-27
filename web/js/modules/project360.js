@@ -65,7 +65,7 @@ async function customer(el, { id }) {
   const d = await api.get(`/api/customer/${id}`);
   const { customer: c, totals: t } = d;
   el.innerHTML = esc(html`
-    ${header({ title: c.name, subtitle: [c.code, c.contact_person, c.phone, c.city].filter(Boolean).join(' · ') })}
+    ${header({ title: c.name, back: '#/customers', subtitle: [c.code, c.contact_person, c.phone, c.city].filter(Boolean).join(' · ') })}
     ${stats(html`${stat('Projects', t.orders)}${stat('PO Value', money(t.po_value))}
       ${stat('Pending Billing', money(t.pending_billing), { t: t.pending_billing > 0 ? 'orange' : '' })}
       ${stat('Outstanding', money(t.outstanding), { t: t.outstanding > 0 ? 'red' : '' })}

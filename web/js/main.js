@@ -1,7 +1,7 @@
 // App shell: sign-in, sidebar, top bar (search, alerts, theme, account) and the hash router.
 import { api } from './core/api.js';
-import { html, esc, on, icon, btn, sheet, toast, fail, errorBox, loading, badge, spring, reducedMotion } from './core/ui.js';
-import { session } from './core/form.js';
+import { html, esc, on, icon, btn, sheet, toast, fail, errorBox, loading, badge, spring, reducedMotion, entities } from './core/ui.js';
+import { session, allowed, editRecord } from './core/form.js';
 import { modules } from './modules/index.js';
 import { can, ROLES } from '/shared/roles.js';
 
@@ -69,6 +69,7 @@ async function boot() {
         ${btn('', { act: 'nav-open', icon: 'menu', kind: 'plain', attrs: 'aria-label="Menu"', title: 'Menu' })}
         <form class="global-search" data-global-search><label class="search">${icon('search', 15)}<input type="search" name="q" placeholder="Search projects, POs, customers, serials…"></label></form>
         <span class="grow"></span>
+        ${btn('New', { act: 'quick-add', icon: 'plus', kind: 'primary', title: 'Create a new record' })}
         <button class="btn plain bell" data-act="alerts" title="Alerts">${icon('bell')}<span class="dot" hidden></span></button>
         ${btn('', { act: 'theme', icon: 'moon', kind: 'plain', title: 'Light / dark' })}
         <button class="btn plain me" data-act="account"><span class="avatar">${me.user.name.slice(0, 1)}</span><span class="who"><b>${me.user.name}</b><small>${ROLES[me.user.role]}</small></span></button>
@@ -81,6 +82,7 @@ async function boot() {
   on(app, 'click', '[data-act=theme]', toggleTheme);
   on(app, 'click', '[data-act=account]', account);
   on(app, 'click', '[data-act=alerts]', showAlerts);
+  on(app, 'click', '[data-act=quick-add]', quickAdd);
   app.querySelector('[data-global-search]').addEventListener('submit', e => {
     e.preventDefault();
     const q = e.target.q.value.trim();
@@ -99,6 +101,20 @@ async function refreshAlerts() {
     if (dot) { dot.hidden = !alertCache.length; dot.textContent = alertCache.length > 99 ? '99+' : alertCache.length; }
   } catch {}
 }
+// "+ New" in the top bar: create any record from any page. The current page re-renders afterwards.
+const QUICK_ADD = ['orders', 'customers', 'vendors', 'quotations', 'purchase_orders', 'purchase_invoices', 'invoices', 'dispatches', 'payments', 'followups', 'daily_reports', 'tickets', 'renewals'];
+function quickAdd() {
+  const items = QUICK_ADD.filter(n => entities[n] && allowed(n));
+  const s = sheet({
+    title: 'Create new',
+    body: items.length ? html`<div class="quick-add">${items.map(n => html`<button type="button" class="btn secondary" data-new="${n}">${icon('plus', 16)}<span>${entities[n].label}</span></button>`)}</div>` : html`<p class="muted">Your role can’t create records.</p>`,
+  });
+  on(s.el, 'click', '[data-new]', async (e, b) => {
+    await s.close();
+    editRecord(b.dataset.new, null, { onSaved: r => r && dispatchEvent(new HashChangeEvent('hashchange')) });
+  });
+}
+
 async function showAlerts() {
   await refreshAlerts();
   const s = sheet({

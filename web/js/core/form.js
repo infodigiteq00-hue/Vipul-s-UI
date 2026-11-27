@@ -7,6 +7,24 @@ import { can } from '/shared/roles.js';
 /** Filled by main.js after sign-in: { user, modules, company } */
 export const session = {};
 export const allowed = entityName => can(session.user, entities[entityName].module);
+export const isAdmin = () => session.user?.role === 'admin';
+
+/** Last table column: Edit (needs write access) and Delete (admin only). Wire with rowActions(). */
+export const actionsCol = entityName => ({
+  key: '_actions', label: '', align: 'right',
+  fmt: () => html`<span class="row-actions">${allowed(entityName) ? btn('', { act: 'row-edit', icon: 'edit', kind: 'plain', title: 'Edit' }) : ''}${isAdmin() ? btn('', { act: 'row-delete', icon: 'trash', kind: 'plain', title: 'Delete (admin only)' }) : ''}</span>`,
+});
+/** True when a click came from a row's Edit/Delete buttons — row-level click handlers should ignore it. */
+export const inRowAction = ev => !!ev.target.closest('[data-act^=row-]');
+/** Makes actionsCol() buttons work on any table inside el; reload() refreshes the list after a change. */
+export function rowActions(el, entityName, { fixed = {}, reload }) {
+  const e = entities[entityName], idOf = b => +b.closest('tr').dataset.id;
+  on(el, 'click', '[data-act=row-edit]', (ev, b) => editRecord(entityName, idOf(b), { fixed, onSaved: reload }));
+  on(el, 'click', '[data-act=row-delete]', async (ev, b) => {
+    if (!confirm(`Delete this ${e.label.toLowerCase()}? This can’t be undone.`)) return;
+    try { await api.remove(entityName, idOf(b)); toast(`${e.label} deleted`); reload(); } catch (x) { fail(x); }
+  });
+}
 
 // ---------- fields
 function control(f, v, data, disabled) {
@@ -237,7 +255,7 @@ export async function editRecord(entityName, id, { fixed = {}, defaults = {}, ke
     title: title ?? (id ? `${rec.code ?? e.label}` : `New ${e.label}`),
     wide: wide ?? Object.keys(e.fields).length > 12,
     body: html`${write ? autofillZone() : ''}<form class="form" novalidate>${fields(entityName, rec, { keys, fixed, disabled: !write })}<button hidden></button></form>`,
-    footer: write ? html`${id ? btn('Delete', { act: 'delete', kind: 'danger', icon: 'trash' }) : ''}<span class="grow"></span>
+    footer: write ? html`${id && isAdmin() ? btn('Delete', { act: 'delete', kind: 'danger', icon: 'trash' }) : ''}<span class="grow"></span>
       ${btn('Cancel', { act: 'close-sheet' })}${btn(id ? 'Save' : 'Create', { act: 'save', kind: 'primary', icon: 'check' })}` : '',
   });
   const form = s.el.querySelector('form');
@@ -266,17 +284,17 @@ export async function editRecord(entityName, id, { fixed = {}, defaults = {}, ke
 
 // ---------- standard list page
 /**
- * crudPage(el, 'vendors', { title, subtitle, filters: { order_id }, keys, href: r => '#/x/' + r.id,
+ * crudPage(el, 'vendors', { title, subtitle, filters: { order_id }, keys, href: r => '#/x/' + r.id, rowButtons (Edit/Delete at row end),
  *   fixed (passed to editRecord for new + edit), defaults (object or fn → prefill for new), actions (extra header html), newLabel, search: true })
  * Row click: href → navigate, else opens the edit sheet. Returns { reload }.
  */
 export function crudPage(el, entityName, opts = {}) {
   const e = entities[entityName];
-  const { title = e.plural, subtitle, filters = {}, keys, href, fixed = {}, defaults = {}, actions, newLabel = `New ${e.label}`, search = true, embed } = opts;
+  const { title = e.plural, subtitle, filters = {}, keys, href, fixed = {}, defaults = {}, actions, noun, newLabel = `New ${noun ?? e.label}`, search = true, embed, rowButtons = false } = opts;
   let q = '';
   el.innerHTML = esc(html`
     ${embed ? '' : header({ title, subtitle, actions: html`${actions ?? ''}${allowed(entityName) ? btn(newLabel, { act: 'new', icon: 'plus', kind: 'primary' }) : ''}` })}
-    ${search || embed ? html`<div class="toolbar">${search ? html`<label class="search">${icon('search', 15)}<input type="search" placeholder="Search ${e.plural.toLowerCase()}" data-search></label>` : ''}
+    ${search || embed ? html`<div class="toolbar">${search ? html`<label class="search">${icon('search', 15)}<input type="search" placeholder="Search ${noun ? `${noun.toLowerCase()}s` : e.plural.toLowerCase()}" data-search></label>` : ''}
       <span class="grow"></span><span class="muted" data-count></span>
       ${embed && allowed(entityName) ? btn(newLabel, { act: 'new', icon: 'plus', kind: 'secondary' }) : ''}</div>` : ''}
     <div data-list>${loading()}</div>`);
@@ -284,8 +302,8 @@ export function crudPage(el, entityName, opts = {}) {
   async function reload() {
     try {
       const { rows, total } = await api.list(entityName, { ...filters, q, limit: 500 });
-      listEl.innerHTML = esc(table(rows, cols(entityName, keys), { href, onRow: href ? undefined : 'edit', empty: q ? 'No matches' : `No ${e.plural.toLowerCase()} yet` }));
-      const c = el.querySelector('[data-count]'); if (c) c.textContent = `${total} ${total === 1 ? e.label.toLowerCase() : e.plural.toLowerCase()}`;
+      listEl.innerHTML = esc(table(rows, [...cols(entityName, keys), ...(rowButtons ? [actionsCol(entityName)] : [])], { href, onRow: href ? undefined : 'edit', empty: q ? 'No matches' : `No ${e.plural.toLowerCase()} yet` }));
+      const c = el.querySelector('[data-count]'); if (c) c.textContent = `${total} ${total === 1 ? (noun ?? e.label).toLowerCase() : noun ? `${noun.toLowerCase()}s` : e.plural.toLowerCase()}`;
     } catch (x) { listEl.innerHTML = esc(errorBox(x)); }
   }
   let t;
@@ -294,8 +312,9 @@ export function crudPage(el, entityName, opts = {}) {
   const single = Object.entries(filters).filter(([, v]) => v != null && v !== '' && !String(v).includes(','));
   const linkFix = { ...Object.fromEntries(single.filter(([k]) => k.endsWith('_id'))), ...fixed };
   const prefill = Object.fromEntries(single.filter(([k]) => !k.endsWith('_id')));
-  on(el, 'click', '[data-act=new]', () => editRecord(entityName, null, { fixed: linkFix, defaults: { ...prefill, ...(typeof defaults === 'function' ? defaults() : defaults) }, onSaved: reload }));
-  on(el, 'click', 'tr[data-act=edit]', (ev, tr) => editRecord(entityName, +tr.dataset.id, { fixed: linkFix, onSaved: reload }));
+  on(el, 'click', '[data-act=new]', () => editRecord(entityName, null, { title: noun && `New ${noun.toLowerCase()}`, fixed: linkFix, defaults: { ...prefill, ...(typeof defaults === 'function' ? defaults() : defaults) }, onSaved: reload }));
+  on(el, 'click', 'tr[data-act=edit]', (ev, tr) => !inRowAction(ev) && editRecord(entityName, +tr.dataset.id, { fixed: linkFix, onSaved: reload }));
+  if (rowButtons) rowActions(el, entityName, { fixed: linkFix, reload });
   reload();
   return { reload };
 }

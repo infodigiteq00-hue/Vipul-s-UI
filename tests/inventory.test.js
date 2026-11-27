@@ -47,7 +47,7 @@ test('fully received → Received; deleting a receipt rolls back', async () => {
   const { rows } = await store.post('/api/inventory/receive', { order_item_id: fw.id, purchase_invoice_id: pinv.id, qty: 2 });
   assert.equal(rows.length, 2, 'serial-tracked lines get one row per unit even without serials');
   assert.deepEqual(await status(), ['Received', 'Received']);
-  await store.del(`/api/e/stock/${rows[0].id}`);
+  await admin.del(`/api/e/stock/${rows[0].id}`);
   assert.deepEqual(await status(), ['Partially Received', 'Partially Received']);
 });
 

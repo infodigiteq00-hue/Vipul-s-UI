@@ -123,15 +123,15 @@ export default {
   routes: {
     '/purchase': planning,
     '/purchase/:orderId': workspace,
-    '/quotations': el => crudPage(el, 'quotations', {
+    '/quotations': el => crudPage(el, 'quotations', { rowButtons: true,
       title: 'Vendor Quotes', subtitle: 'Every vendor price received is kept for reference. Compare and finalize inside each PO’s purchase workspace.',
       keys: ['code', 'order_id', 'order_item_id', 'vendor_id', 'quotation_date', 'qty', 'price', 'gst_pct', 'final_cost', { key: 'selected', label: 'Status', fmt: v => (+v ? badge('Finalized') : '') }],
     }),
-    '/purchase-orders': el => crudPage(el, 'purchase_orders', {
+    '/purchase-orders': el => crudPage(el, 'purchase_orders', { rowButtons: true,
       subtitle: 'Orders placed on vendors against customer POs.',
       keys: ['vpo_number', 'po_date', 'order_id', 'vendor_id', 'order_item_id', 'qty', 'price', 'total', 'delivery_date', 'status'],
     }),
-    '/purchase-invoices': el => crudPage(el, 'purchase_invoices', { subtitle: 'Vendor invoices for purchased material, with serial numbers and receiving status.' }),
-    '/vendors': el => crudPage(el, 'vendors'),
+    '/purchase-invoices': el => crudPage(el, 'purchase_invoices', { rowButtons: true, subtitle: 'Vendor invoices for purchased material, with serial numbers and receiving status.' }),
+    '/vendors': el => crudPage(el, 'vendors', { rowButtons: true }),
   },
 };

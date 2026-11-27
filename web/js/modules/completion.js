@@ -1,6 +1,6 @@
 // Modules 15–17 — installation report & customer sign-off, handover documents, installation invoice request (PM → Accounts).
 import { api } from '../core/api.js';
-import { html, esc, on, header, card, table, cols, btn, badge, tabs, kv, empty, toast, fail, fmtDate, fmtDateTime, icon, entities } from '../core/ui.js';
+import { html, esc, on, header, card, table, cols, btn, badge, tabs, kv, empty, toast, fail, fmtDate, fmtDateTime, icon, entities, go } from '../core/ui.js';
 import { crudPage, editRecord, attachments, session, allowed } from '../core/form.js';
 import { HANDOVER_DOCS, SIGNED_OFF, INVOICE_REQUEST_STATUS, invoiceMessage } from '/shared/entities/completion.js';
 
@@ -26,17 +26,38 @@ async function board(el, _, query) {
     'handover_status',
     { key: 'request_status', label: 'Invoice Request', fmt: v => badge(v ?? 'Not sent', v ? undefined : 'gray') },
   ]);
+  // One next-step button per row, depending on the tab: register it right from the board.
+  const NEXT = {
+    report: ['Create report', 'plus'], signoff: ['Register sign-off', 'seal'], invoice: ['Send to Accounts', 'bell'],
+    handover: ['Handover', 'check'],
+  };
+  const actionCol = () => ({ key: 'id', label: '', align: 'right', fmt: (id, r) => {
+    const [label, ic] = r.handover_status === 'Handover Submitted' && tab === 'handover' ? ['Complete handover', 'check'] : r.handover_status === 'Handover Pending' && tab === 'handover' ? ['Submit handover', 'check'] : NEXT[tab];
+    return allowed(tab === 'invoice' ? 'invoice_requests' : tab === 'handover' ? 'orders' : 'installation_reports')
+      ? btn(label, { act: 'board', icon: ic, kind: 'secondary', attrs: `data-do="${tab}" data-id="${id}"` }) : ''; } });
   const render = () => {
     el.innerHTML = String(html`
       ${header({ title: 'Sign-off & Handover', subtitle: 'Installation projects waiting on a report, customer sign-off, handover documents or the invoice request to Accounts.' })}
       ${tabs(STAGES.map(s => ({ ...s, count: rows.filter(r => r.needs.includes(s.id)).length })), tab)}
-      ${table(rows.filter(r => r.needs.includes(tab)), columns, { href: r => `#/completion/${r.id}`, empty: 'Nothing waiting at this stage' })}`);
+      ${table(rows.filter(r => r.needs.includes(tab)), [...columns, actionCol()], { href: r => `#/completion/${r.id}`, empty: 'Nothing waiting at this stage' })}`);
   };
   on(el, 'click', '[data-tab]', (_, b) => { tab = b.dataset.tab; render(); history.replaceState(null, '', `#/completion?tab=${tab}`); });
+  on(el, 'click', '[data-act=board]', async (_, b) => {
+    const id = +b.dataset.id, what = b.dataset.do, row = rows.find(r => r.id === id);
+    try {
+      if (what === 'report' || what === 'signoff') return go(`/completion/${id}?do=${what}`);
+      if (what === 'handover') {
+        const status = row.handover_status === 'Handover Submitted' ? 'Handover Completed' : 'Handover Submitted';
+        try { await api.put(`/api/completion/${id}/handover`, { status }); toast(status); return dispatchEvent(new HashChangeEvent('hashchange')); }
+        catch (x) { fail(x); return go(`/completion/${id}`); } // usually “upload a document first”
+      }
+      await api.post(`/api/completion/${id}/invoice-request`, {}); toast('Accounts notified'); dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (x) { fail(x); }
+  });
   render();
 }
 
-async function detail(el, { orderId }) {
+async function detail(el, { orderId }, query = {}) {
   let d;
   const reload = async () => { d = await api.get(`/api/completion/${orderId}`); render(); };
   const render = () => {
@@ -110,6 +131,12 @@ async function detail(el, { orderId }) {
     } catch (x) { fail(x); }
   });
   await reload();
+  // Deep link from the board: ?do=report | signoff opens that sheet straight away.
+  if (query.do) {
+    history.replaceState(null, '', `#/completion/${orderId}`);
+    if (query.do === 'report' && !d.report) el.querySelector('[data-act=new-report]')?.click();
+    if (query.do === 'signoff') el.querySelector('[data-act=sign]')?.click();
+  }
 }
 
 async function printable(el, { orderId }) {

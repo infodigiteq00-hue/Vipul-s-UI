@@ -43,6 +43,13 @@ const nandan = user('Nandan', 'nandan', 'engineer');
 const karan = user('Karan', 'karan', 'engineer');
 user('Sneha Kulkarni', 'sneha', 'accounts');
 user('Rahul Patil', 'rahul', 'service');
+// more of the factory floor, so the Team list isn't thin
+const ravi = user('Ravi Kumar', 'ravi', 'engineer');
+const sunita = user('Sunita Rao', 'sunita', 'service');
+user('Deepak Nair', 'deepak', 'purchase');
+user('Anjali Verma', 'anjali', 'accounts');
+user('Imran Shaikh', 'imran', 'engineer');
+user('Neha Joshi', 'neha', 'sales');
 
 const cust = (name, city, contact) => save('customers', { name, city, contact_person: contact, phone: '+91 20 4' + String(Math.random()).slice(2, 9), email: `${contact.split(' ')[0].toLowerCase()}@${name.split(' ')[0].toLowerCase()}.in` }).id;
 const apex = cust('Apex Pharma Ltd', 'Pune', 'Meera Iyer');
@@ -177,6 +184,29 @@ const o7 = order({ customer_id: apex, po_number: 'APX/IT/2026/162', po_date: d(-
 item(o7.id, 'Biometric reader', 8, 18500, { serial_tracked: 1 });
 item(o7.id, 'Access controller', 2, 42000, { serial_tracked: 1 });
 item(o7.id, 'Installation', 1, 133000, { requires_purchase: 0 });
+
+// ---- PM schedule: contracts started at different times so visits land in every state
+const pmContract = (c, order, start, perYear, site, months = 24) => save('service_contracts', { customer_id: c, order_id: order?.id ?? null, site, installation_date: d(start), warranty_months: months, warranty_start: d(start), pm_per_year: perYear, entitlement: `${perYear} preventive visits per year`, assigned_team: 'Service team' });
+const sc3 = pmContract(orion, o3, -100, 4, 'Fort, Mumbai', 36);   // first visit ~9 days overdue
+const sc6 = pmContract(blue, o6, -150, 6, 'Bhiwandi WH-3');       // every 2 months: one done, one missed, next ~33 days away
+const sc4 = pmContract(sunrise, null, -89, 4, 'Nashik Road', 12); // first visit in ~2 days (due this month)
+const visits = c => db.prepare('SELECT id, scheduled_date FROM pm_visits WHERE contract_id = ? ORDER BY scheduled_date').all(c.id);
+const finish = (v, eng, status = 'Completed', report = 'PM visit — cleaned, firmware and health check.') =>
+  save('pm_visits', { done_date: status === 'Completed' ? v.scheduled_date : null, engineer_id: eng, status, report }, { id: v.id });
+const past6 = visits(sc6).filter(v => v.scheduled_date < d(0));
+past6.forEach((v, i) => (i === past6.length - 1 ? finish(v, null, 'Missed', 'Customer site closed — reschedule.') : finish(v, [pratik, ravi][i % 2])));
+save('tickets', { customer_id: orion, order_id: o3.id, contract_id: sc3.id, site: 'Fort, Mumbai', equipment: 'Firewall', serial_number: 'FGT-1KF-0091', issue: 'VPN to branch 3 drops every few hours.', complaint_date: d(-3), priority: 'Critical', engineer_id: ravi, visit_date: d(-2), action_taken: 'Rekeyed tunnel, monitoring.', status: 'In Progress' });
+save('tickets', { customer_id: blue, order_id: o6.id, contract_id: sc6.id, site: 'Bhiwandi WH-3', equipment: 'IP Camera 2MP', serial_number: cams6[7], issue: 'Camera 8 image is blurry.', complaint_date: d(-6), priority: 'Low', engineer_id: sunita, visit_date: d(-5), action_taken: 'Lens cleaned and refocused.', resolved: 1, closure_date: d(-5) });
+save('tickets', { customer_id: sunrise, contract_id: sc4.id, site: 'Nashik Road', equipment: 'Access Point', issue: 'Wi-Fi weak in the OT corridor.', complaint_date: d(-1), priority: 'High' });
+
+// ---- sign-off & handover board: one project at each stage
+save('installation_reports', { order_id: o3.id, site: 'Fort, Mumbai', scope: 'Firewall pair in HA, policy migration, VPNs.', work_completed: 'Migration done at DC; DR in progress.', engineers: 'Karan, Nandan', completion_date: d(-1), customer_rep: 'Sanjay Rao' }); // awaiting sign-off
+save('installation_reports', { order_id: o6.id, site: 'Bhiwandi WH-3', scope: '24 cameras + NVR.', work_completed: 'All cameras live.', engineers: 'Pratik, Karan', completion_date: d(-3), customer_rep: 'Farhan Shaikh', signed: 1, signed_at: d(-3) }); // signed → handover pending
+const o8 = order({ customer_id: zenith, po_number: 'ZIS/IT/2026/07', po_date: d(-60), po_received_date: d(-59), project_name: 'Library Wi-Fi & CCTV', project_location: 'Baner, Pune', project_type: 'Supply + Installation', salesperson_id: priya, pm_id: amit, po_value: 280000, warranty_months: 12 });
+item(o8.id, 'Installation & commissioning', 1, 280000, { requires_purchase: 0 });
+upd('orders', o8.id, { planned_start: d(-30), planned_days: 6, planned_completion: d(-25), actual_completion: d(-26) });
+save('installation_reports', { order_id: o8.id, site: 'Baner, Pune', scope: 'Library Wi-Fi and CCTV.', work_completed: 'Installed and tested.', engineers: 'Pratik', completion_date: d(-26), customer_rep: 'Kavita Menon', signed: 1, signed_at: d(-25) });
+upd('orders', o8.id, { handover_status: 'Handover Completed' }); // done → invoice request pending
 
 // ---- renewals (spec Module 24 examples)
 const ren = r => save('renewals', { salesperson_id: rohan, ...r });

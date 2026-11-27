@@ -47,7 +47,7 @@ test('sign-off gates handover completion and invoice request', async () => {
   assert.equal(signed.signed_at, today());
   assert.equal((await pm.one('orders', order.id)).handover_status, 'Handover Pending');
   assert.equal((await pm.raw('POST', `/api/completion/reports/${r.id}/send`)).status, 409);
-  assert.equal((await pm.raw('DELETE', `/api/e/installation_reports/${r.id}`)).status, 409);
+  assert.equal((await pm.raw('DELETE', `/api/e/installation_reports/${r.id}`)).status, 403); // delete is admin only
 
   assert.equal((await handover(order.id, 'Handover Submitted')).body.handover_status, 'Handover Submitted');
   assert.equal((await handover(order.id, 'Handover Completed')).body.handover_status, 'Handover Completed');

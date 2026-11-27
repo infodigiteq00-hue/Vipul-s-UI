@@ -56,7 +56,7 @@ test('ticket status auto + customer from contract', async () => {
   assert.equal((await svc.update('tickets', t.id, { engineer_id: nandan.id })).status, 'Assigned');
   assert.equal((await svc.update('tickets', t.id, { resolved: 1 })).status, 'Resolved');
   assert.equal((await svc.update('tickets', t.id, { closure_date: today() })).status, 'Closed');
-  await svc.del(`/api/e/tickets/${t.id}`);
+  await (await app.as('admin')).del(`/api/e/tickets/${t.id}`);
 });
 
 test('service history totals match the spec example', async () => {

@@ -62,7 +62,7 @@ test('payments: partial → fully paid, overpayment guard, persisted status, lis
   const { rows } = await acc.get('/api/accounts/followup');
   assert.ok(!rows.some(r => r.id === inv.id));
   assert.ok((await acc.get('/api/accounts/followup?status=Fully%20Paid')).rows.some(r => r.id === inv.id));
-  await acc.del(`/api/e/payments/${p2.id}`);
+  await admin.del(`/api/e/payments/${p2.id}`);
   assert.equal(stored(inv.id), 'Partially Paid');
   await acc.post('/api/e/payments', { invoice_id: inv.id, payment_date: today(), amount: 50000, allow_overpayment: true });
   assert.equal(stored(inv.id), 'Fully Paid');

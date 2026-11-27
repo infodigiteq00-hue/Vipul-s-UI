@@ -11,5 +11,6 @@ import service from './service.js';
 import renewals from './renewals.js';
 import dashboard from './dashboard.js';
 import project360 from './project360.js';
+import team from './team.js';
 
-export const modules = [sales, purchase, margins, inventory, billing, projects, completion, accounts, service, renewals, dashboard, project360];
+export const modules = [sales, purchase, margins, inventory, billing, projects, completion, accounts, service, renewals, dashboard, project360, team];

@@ -10,7 +10,7 @@ const OPEN = ORDER_STATUS.filter(s => !DONE.includes(s));
 const install = o => o.project_type !== 'Supply Only' && needsInstallation(o);
 
 function customers(el) {
-  crudPage(el, 'customers', { subtitle: 'Customer master — every PO, project and service record links here.', href: r => `#/customer/${r.id}` });
+  crudPage(el, 'customers', { rowButtons: true, subtitle: 'Customer master — every PO, project and service record links here.', href: r => `#/customer/${r.id}` });
 }
 
 async function orders(el, params, query) {

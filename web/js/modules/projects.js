@@ -1,7 +1,7 @@
 // Module 12 project plan, 13 engineer daily reports, 14 planned vs actual completion; engineer home (My Work).
 import { api } from '../core/api.js';
-import { html, on, header, card, table, cols, btn, badge, stat, stats, tabs, progress, sheet, toast, fail, fmtDate } from '../core/ui.js';
-import { crudPage, editRecord, session } from '../core/form.js';
+import { html, on, header, card, table, cols, btn, badge, stat, stats, tabs, progress, sheet, toast, fail, fmtDate, go } from '../core/ui.js';
+import { crudPage, editRecord, session, allowed } from '../core/form.js';
 import { DELAY_REASONS } from '/shared/entities/sales.js';
 import { variance } from '/shared/entities/projects.js';
 import { today } from '/shared/format.js';
@@ -41,7 +41,8 @@ async function projects(el, _, query) {
   const week = sets.active.filter(r => r.variance.days != null && r.variance.days <= 0 && r.variance.days >= -7);
   const tab = sets[query.tab] ? query.tab : 'active';
   el.innerHTML = String(html`
-    ${header({ title: 'Projects', subtitle: 'Installation projects — day-wise plan, daily progress and planned vs actual completion.' })}
+    ${header({ title: 'Projects', subtitle: 'Installation projects — day-wise plan, daily progress and planned vs actual completion.',
+      actions: allowed('orders') ? btn('New project', { act: 'new-project', icon: 'plus', kind: 'primary' }) : '' })}
     ${stats([
       stat('Active', sets.active.length, { href: '#/projects' }),
       stat('Due this week', week.length, { t: week.length ? 'orange' : '' }),
@@ -51,6 +52,8 @@ async function projects(el, _, query) {
     <div class="toolbar">${tabs(Object.keys(sets).map(id => ({ id, label: id[0].toUpperCase() + id.slice(1), count: sets[id].length })), tab)}</div>
     ${table(sets[tab], LIST, { href: r => `#/projects/${r.id}`, empty: 'No installation projects here' })}`);
   on(el, 'click', '[data-tab]', (e, b) => { location.hash = `/projects?tab=${b.dataset.tab}`; });
+  // A project is a customer PO that needs installation — creating one starts that PO, then jumps to its plan.
+  on(el, 'click', '[data-act=new-project]', () => editRecord('orders', null, { title: 'New project', defaults: { project_type: 'Supply + Installation' }, onSaved: r => r && go(`/projects/${r.id}`) }));
 }
 
 // ---------- /projects/:orderId

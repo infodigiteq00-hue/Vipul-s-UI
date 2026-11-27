@@ -46,8 +46,11 @@ export function createStore(db, modules) {
     }
     if (query.q) {
       const like = ['code', ...Object.values(e.fields).filter(f => f.type === 'text' || f.type === 'textarea').map(f => f.key)];
-      conds.push(`(${like.map(k => `${q(k)} LIKE ?`).join(' OR ')})`);
-      vals.push(...like.map(() => `%${query.q}%`));
+      const needle = String(query.q).toLowerCase();
+      const enums = Object.values(e.fields).filter(f => f.type === 'enum')
+        .map(f => [f.key, f.options.filter(o => String(f.labels?.[o] ?? o).toLowerCase().includes(needle))]).filter(([, hit]) => hit.length);
+      conds.push(`(${[...like.map(k => `${q(k)} LIKE ?`), ...enums.map(([k, hit]) => `${q(k)} IN (${hit.map(() => '?').join(',')})`)].join(' OR ')})`);
+      vals.push(...like.map(() => `%${query.q}%`), ...enums.flatMap(([, hit]) => hit)); // so typing “engineer” or “overdue” also matches roles / statuses
     }
     return { sql: conds.length ? ' WHERE ' + conds.join(' AND ') : '', vals };
   }

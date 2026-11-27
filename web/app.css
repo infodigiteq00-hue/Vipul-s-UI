@@ -305,3 +305,15 @@ dialog.busy .sheet-foot { opacity: .6; pointer-events: none; }
 .autofill.busy .autofill-icon { animation: pulse 1s infinite ease-in-out; }
 .field.filled input, .field.filled select, .field.filled textarea { animation: filled 2.4s ease-out; }
 @keyframes filled { 0%, 30% { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); } 100% { box-shadow: none; } }
+
+/* ---------- row actions (end of every list row) */
+.row-actions { display: inline-flex; gap: 2px; }
+.row-actions .btn { height: 30px; width: 30px; padding: 0; opacity: .55; transition: opacity .15s, background .15s, color .15s; }
+tr:hover .row-actions .btn, .row-actions .btn:focus-visible { opacity: 1; }
+.row-actions [data-act=row-delete]:hover { background: var(--red-soft); color: var(--red); }
+@media (hover: none) { .row-actions .btn { opacity: 1; } }
+
+/* ---------- top-bar "New" menu */
+.quick-add { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.quick-add .btn { justify-content: flex-start; height: 40px; }
+@media (max-width: 900px) { .topbar [data-act=quick-add] span { display: none; } .topbar [data-act=quick-add] { padding: 0 10px; } }

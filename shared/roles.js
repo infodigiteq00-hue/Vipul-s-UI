@@ -25,6 +25,7 @@ export const ACCESS = {
   service: ['service', 'engineer'],
   renewals: ['sales', 'accounts'],
   dashboard: ['sales', 'purchase', 'pm', 'engineer', 'accounts', 'service'],
+  team: ['sales', 'pm'],
   project360: ['sales', 'purchase', 'pm', 'engineer', 'accounts', 'service'],
 };
 

@@ -2,7 +2,7 @@ import { entity, text, choice, bool, int, ref } from '../schema.js';
 import { ROLES } from '../roles.js';
 
 export const users = entity({
-  name: 'users', module: 'core', label: 'User', prefix: 'USR', display: 'name', sort: 'name',
+  name: 'users', module: 'team', label: 'User', prefix: 'USR', display: 'name', sort: 'name',
   fields: {
     name: text('Name', { required: true }),
     username: text('Username', { required: true, help: 'Used to sign in' }),

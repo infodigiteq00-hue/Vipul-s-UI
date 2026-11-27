@@ -116,13 +116,15 @@ async function pmBoard(el) {
       upcoming: rows.filter(v => v.scheduled_date > monthEnd),
     };
     tab ??= g.overdue.length ? 'overdue' : 'month';
-    el.innerHTML = String(html`${header({ title: 'PM Schedule', subtitle: 'Preventive maintenance visits across every service contract. Open a visit to record it as done.' })}
+    el.innerHTML = String(html`${header({ title: 'PM Schedule', subtitle: 'Preventive maintenance visits across every service contract. Open a visit to record it as done.',
+      actions: allowed('pm_visits') ? btn('Add PM visit', { act: 'new-visit', icon: 'plus', kind: 'primary' }) : '' })}
       ${tabs([{ id: 'overdue', label: 'Overdue', count: g.overdue.length }, { id: 'month', label: 'Due this month', count: g.month.length }, { id: 'upcoming', label: 'Upcoming', count: g.upcoming.length }], tab)}
       ${table(g[tab], columns, { onRow: 'visit', empty: tab === 'overdue' ? 'No overdue visits' : 'No visits in this period' })}`);
   };
   const load = async () => { rows = (await api.list('pm_visits', { status: 'Scheduled', limit: 2000 })).rows; draw(); };
   on(el, 'click', '[data-tab]', (e, b) => { tab = b.dataset.tab; draw(); });
   on(el, 'click', 'tr[data-act=visit]', (e, tr) => openVisit(rows.find(v => v.id === +tr.dataset.id), load));
+  on(el, 'click', '[data-act=new-visit]', () => editRecord('pm_visits', null, { defaults: { scheduled_date: today() }, onSaved: load }));
   await load();
 }
 

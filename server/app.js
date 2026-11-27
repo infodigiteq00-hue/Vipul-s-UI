@@ -65,7 +65,7 @@ export function createApp({ dbPath = join(ROOT, 'data/app.db'), uploadsDir = joi
   r.add('GET', '/api/e/:entity/:id', ctx => ctx.get(ctx.params.entity, +ctx.params.id));
   r.add('POST', '/api/e/:entity', ctx => { mustWrite(ctx, ctx.params.entity); return ctx.save(ctx.params.entity, ctx.body); });
   r.add('PUT', '/api/e/:entity/:id', ctx => { mustWrite(ctx, ctx.params.entity); return ctx.save(ctx.params.entity, ctx.body, { id: +ctx.params.id }); });
-  r.add('DELETE', '/api/e/:entity/:id', ctx => { mustWrite(ctx, ctx.params.entity); return ctx.remove(ctx.params.entity, +ctx.params.id); });
+  r.add('DELETE', '/api/e/:entity/:id', ctx => { adminOnly(ctx); return ctx.remove(ctx.params.entity, +ctx.params.id); }); // deleting is destructive: admin only
   r.add('GET', '/api/options/:entity', ctx => store.options(ctx, ctx.params.entity, ctx.query));
 
   // ---- files

@@ -14,7 +14,8 @@ test('generic CRUD: codes, calc fields, refs, validation, ref integrity', async 
   assert.equal(order.installation_required, 1);
   assert.equal(order._ref.customer_id, 'Acme Corp');
   assert.equal((await sales.raw('POST', '/api/e/orders', { customer_id: cust.id })).status, 400);
-  assert.equal((await sales.raw('DELETE', `/api/e/customers/${cust.id}`)).status, 409);
+  const admin = await app.as('admin');
+  assert.equal((await admin.raw('DELETE', `/api/e/customers/${cust.id}`)).status, 409); // still referenced by the PO
   const { rows } = await sales.list('orders', { q: 'ABC' });
   assert.equal(rows.length, 1);
 });
@@ -25,6 +26,13 @@ test('roles: writes need module access, reads are open, admin pages admin-only',
   assert.equal((await eng.raw('GET', '/api/e/customers')).status, 200);
   assert.equal((await eng.raw('PUT', '/api/settings', { due_soon_days: 3 })).status, 403);
   assert.equal((await eng.raw('POST', '/api/e/users', { name: 'X', username: 'x', role: 'admin' })).status, 403);
+});
+
+test('delete is admin only', async () => {
+  const sales = await app.as('sales'), admin = await app.as('admin');
+  const c = await sales.create('customers', { name: 'Temp Co' });
+  assert.equal((await sales.raw('DELETE', `/api/e/customers/${c.id}`)).status, 403);
+  assert.equal((await admin.raw('DELETE', `/api/e/customers/${c.id}`)).status, 200);
 });
 
 test('csrf header required on writes; login required', async () => {
